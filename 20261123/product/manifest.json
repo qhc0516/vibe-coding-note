@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "公众号图文导入助手",
+  "version": "0.2.0",
+  "description": "自研、零第三方依赖：按队列顺序把公众号文章导入图文草稿，只保存草稿，绝不发布。",
+  "permissions": ["storage"],
+  "host_permissions": [
+    "https://mp.weixin.qq.com/*",
+    "https://mmbiz.qpic.cn/*",
+    "https://*.qpic.cn/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["https://mp.weixin.qq.com/*"],
+      "js": ["content/panel-style.js", "content/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": { "default_title": "打开 / 收起导入面板" }
+}
