@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>图文导入助手 · 设置</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --line: #e5e6eb;
+    --text: #1f2329;
+    --sub: #86909c;
+    --brand: #07c160;
+    --brand-dark: #06ad56;
+    --warn: #d25f00;
+    --err: #f53f3f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font: 14px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 20px 48px; }
+  header h1 { margin: 0 0 6px; font-size: 20px; }
+  .sub { margin: 0 0 20px; color: var(--sub); font-size: 13px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 14px; font-weight: 600; }
+  .field { display: block; margin-bottom: 14px; }
+  .field:last-child { margin-bottom: 0; }
+  .label { display: block; font-size: 12.5px; color: #4e5969; margin-bottom: 5px; }
+  input[type="text"], input[type="password"], select, textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px;
+    font: inherit; font-size: 13px; color: var(--text); background: #fff; outline: none;
+  }
+  input:focus, select:focus, textarea:focus { border-color: var(--brand); }
+  textarea { min-height: 68px; resize: vertical; }
+  textarea.code { min-height: 96px; font: 12px/1.6 Consolas, Monaco, "Courier New", monospace; }
+  .preview {
+    border: 1px dashed var(--line); border-radius: 8px; padding: 12px;
+    background: #fff; min-height: 56px; overflow: auto;
+  }
+  .hint { display: block; margin-top: 5px; font-size: 11.5px; color: var(--sub); }
+  .card p.hint { margin: 0 0 10px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+  .secret { display: flex; gap: 8px; }
+  .secret input { flex: 1; }
+  .secret button {
+    flex: 0 0 auto; padding: 0 12px; border: 1px solid var(--line); background: #fff;
+    border-radius: 6px; cursor: pointer; color: #4e5969; font-size: 12.5px;
+  }
+  .checks { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 4px; }
+  .checks label { display: flex; align-items: center; gap: 6px; font-size: 13px; cursor: pointer; }
+  .row { display: flex; align-items: center; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+  .row.tight { margin-top: 8px; }
+  .btn {
+    padding: 8px 16px; border-radius: 6px; border: 1px solid var(--line); background: #fff;
+    color: var(--text); cursor: pointer; font-size: 13px;
+  }
+  .btn:hover:not(:disabled) { border-color: var(--brand); color: var(--brand); }
+  .btn:disabled { opacity: .6; cursor: default; }
+  .btn.primary { background: var(--brand); border-color: var(--brand); color: #fff; font-weight: 600; }
+  .btn.primary:hover:not(:disabled) { background: var(--brand-dark); color: #fff; }
+  .status { font-size: 12.5px; color: var(--sub); }
+  .status.ok { color: var(--brand-dark); }
+  .status.err { color: var(--err); }
+  .status.busy { color: var(--warn); }
+  code { background: #f2f3f5; border-radius: 4px; padding: 1px 5px; font-size: 12px; }
+  ul { margin: 0; padding-left: 18px; color: #4e5969; font-size: 12.5px; }
+  li + li { margin-top: 6px; }
+  #digestTextWrap.hidden { display: none; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <h1>公众号图文导入助手 · 设置</h1>
+    <p class="sub">插件会在后台直接调用微信草稿箱接口，不需要启动本地服务、不需要打开命令行。信息只保存在本机浏览器，不会上传到任何第三方服务。</p>
+  </header>
+
+  <section class="card">
+    <h2>公众号开发信息</h2>
+    <div class="grid">
+      <label class="field">
+        <span class="label">AppID</span>
+        <input id="appid" type="text" placeholder="wx 开头的公众号 AppID" autocomplete="off" spellcheck="false" />
+      </label>
+      <label class="field">
+        <span class="label">AppSecret</span>
+        <span class="secret">
+          <input id="secret" type="password" placeholder="公众号 AppSecret" autocomplete="off" spellcheck="false" />
+          <button type="button" id="toggleSecret">显示</button>
+        </span>
+      </label>
+    </div>
+    <span class="hint">在「微信开发者平台（developers.weixin.qq.com/platform）→ 我的业务 → 公众号 → 基础信息 → 开发密钥」查看或重置 AppID / AppSecret，并在同一业务里配置 API IP 白名单，否则会报 40164。</span>
+    <div class="row">
+      <button type="button" class="btn primary" id="test">测试连接</button>
+      <button type="button" class="btn" id="save">保存设置</button>
+      <span class="status" id="status">尚未保存</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>文章默认值</h2>
+    <label class="field">
+      <span class="label">默认作者</span>
+      <input id="author" type="text" maxlength="16" placeholder="留空则不填作者" />
+      <span class="hint">最多 16 个字，会写进每篇文章的 author 字段。</span>
+    </label>
+    <div class="checks">
+      <label><input type="checkbox" id="needOpenComment" /> 打开评论</label>
+      <label><input type="checkbox" id="onlyFansCanComment" /> 仅粉丝可评论</label>
+    </div>
+    <span class="hint">「仅粉丝可评论」需要先打开评论，勾选时会自动一并打开。</span>
+  </section>
+
+  <section class="card">
+    <h2>摘要</h2>
+    <select id="digestMode">
+      <option value="auto">自动（交给微信截取正文开头）</option>
+      <option value="empty">留空</option>
+      <option value="fixed">固定文本</option>
+    </select>
+    <div id="digestTextWrap" class="hidden" style="margin-top: 12px;">
+      <textarea id="digestText" maxlength="120" placeholder="固定摘要，最多 120 字"></textarea>
+    </div>
+    <span class="hint">摘要只对单图文草稿生效，多图文时微信会自动忽略。</span>
+  </section>
+
+  <section class="card">
+    <h2>封面</h2>
+    <select id="coverMode">
+      <option value="auto">正文首图优先，原文封面兜底</option>
+      <option value="source">原文封面</option>
+      <option value="first">正文首图</option>
+    </select>
+    <span class="hint">封面会上传为永久素材换取 thumb_media_id；选中的图取不到时，会用另一种来源兜底。</span>
+  </section>
+
+  <section class="card">
+    <h2>统一开头 / 结尾</h2>
+    <p class="hint">会拼接到每篇文章正文的前后，支持 HTML 和内联样式；图片可点「插入图片」选本地文件（自动压缩到 800px 宽），也可以直接粘贴图片地址。开头/结尾同样占用微信 2 万字符的正文额度，修改后记得点上方「保存设置」。</p>
+
+    <label class="field">
+      <span class="label">开头 HTML</span>
+      <textarea id="headerHtml" class="code" spellcheck="false" placeholder="&lt;div style=&quot;text-align:center;color:#576b95;&quot;&gt;每天一篇，陪你读完一本书&lt;/div&gt;"></textarea>
+    </label>
+    <div class="row tight">
+      <button type="button" class="btn" id="headerImgBtn">插入图片</button>
+      <button type="button" class="btn" id="headerClear">清空开头</button>
+      <input type="file" id="headerImgFile" accept="image/*" hidden />
+    </div>
+
+    <label class="field" style="margin-top: 16px;">
+      <span class="label">结尾 HTML</span>
+      <textarea id="footerHtml" class="code" spellcheck="false" placeholder="&lt;div style=&quot;text-align:center;color:#999;font-size:13px;&quot;&gt;点个「在看」，下期见&lt;/div&gt;"></textarea>
+    </label>
+    <div class="row tight">
+      <button type="button" class="btn" id="footerImgBtn">插入图片</button>
+      <button type="button" class="btn" id="footerClear">清空结尾</button>
+      <input type="file" id="footerImgFile" accept="image/*" hidden />
+    </div>
+
+    <div class="field" style="margin-top: 16px;">
+      <span class="label">效果预览</span>
+      <div id="hfPreview" class="preview"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>图片读取权限（可选）</h2>
+    <p class="hint">公众号正文图片基本都在微信图床（qpic.cn），已默认允许。若某些文章图片在其他域名，可授权读取任意网站图片，插件会下载后转存到微信图床；不授权时这些图片会被跳过，并在日志里提示。</p>
+    <button type="button" class="btn" id="grant">授权读取任意网站图片</button>
+  </section>
+
+  <section class="card">
+    <h2>说明</h2>
+    <ul>
+      <li>个人主体订阅号只能用草稿箱接口（draft/add），不能发布；本工具也绝不点发布。</li>
+      <li>正文图片会先上传到微信图床，外链图片会被微信过滤。</li>
+      <li>正文需小于 2 万字符且小于 1MB，标题不超过 32 字，一个草稿最多 8 篇。</li>
+      <li>AppSecret 以明文存在本机浏览器存储里，公用电脑请用完后清空并重新授权。</li>
+    </ul>
+  </section>
+</main>
+<script src="options.js"></script>
+</body>
+</html>

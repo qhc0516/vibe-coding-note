@@ -1,15 +1,19 @@
 {
   "manifest_version": 3,
   "name": "公众号图文导入助手",
-  "version": "0.2.0",
-  "description": "自研、零第三方依赖：按队列顺序把公众号文章导入图文草稿，只保存草稿，绝不发布。",
+  "version": "0.6.0",
+  "description": "自研、零第三方依赖：在插件内直接调用草稿箱接口，按插槽顺序把链接/图片导入同一草稿的多篇文章，只保存草稿，绝不发布。",
   "permissions": ["storage"],
   "host_permissions": [
     "https://mp.weixin.qq.com/*",
+    "https://api.weixin.qq.com/*",
     "https://mmbiz.qpic.cn/*",
-    "https://*.qpic.cn/*"
+    "https://*.qpic.cn/*",
+    "https://*.qlogo.cn/*"
   ],
+  "optional_host_permissions": ["*://*/*"],
   "background": { "service_worker": "background.js" },
+  "options_ui": { "page": "options/options.html", "open_in_tab": true },
   "content_scripts": [
     {
       "matches": ["https://mp.weixin.qq.com/*"],

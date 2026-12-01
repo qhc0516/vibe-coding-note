@@ -51,7 +51,7 @@ window.__MPI_CSS__ = `
   background: #fafbfc;
 }
 .mpi-list:empty::after {
-  content: "队列为空：粘贴链接后点「加入队列」";
+  content: "插槽为空：添加链接或图片，每个插槽对应一篇文章";
   display: block; padding: 16px 10px; text-align: center; color: #a8abb2; font-size: 12px;
 }
 .mpi-item {
@@ -61,7 +61,13 @@ window.__MPI_CSS__ = `
 .mpi-item:last-child { border-bottom: 0; }
 .mpi-idx { flex: 0 0 18px; color: #a8abb2; font-size: 11px; padding-top: 1px; }
 .mpi-label { flex: 1; min-width: 0; }
-.mpi-name { font-size: 12px; color: #1f2329; word-break: break-all; }
+.mpi-name-row { display: flex; align-items: flex-start; gap: 4px; }
+.mpi-kind {
+  flex: 0 0 auto; font-size: 10px; line-height: 16px; padding: 0 4px;
+  border-radius: 3px; background: #eef4ff; color: #2d6cdf; margin-top: 1px;
+}
+.mpi-kind.image { background: #fff3e8; color: #d25f00; }
+.mpi-name { font-size: 12px; color: #1f2329; word-break: break-all; min-width: 0; }
 .mpi-sub { font-size: 11px; color: #a8abb2; margin-top: 2px; word-break: break-all; }
 .mpi-err { font-size: 11px; color: #f53f3f; margin-top: 2px; word-break: break-all; }
 .mpi-status { flex: 0 0 auto; font-size: 11px; color: #86909c; padding-top: 1px; }
@@ -75,6 +81,12 @@ window.__MPI_CSS__ = `
 }
 .mpi-op:hover { color: #07c160; }
 .mpi-op.mpi-del:hover { color: #f53f3f; }
+.mpi-cfg {
+  font-size: 11.5px; color: #86909c; background: #f7f8fa;
+  border: 1px solid #e5e6eb; border-radius: 6px; padding: 5px 8px;
+  word-break: break-all;
+}
+.mpi-cfg.ok { color: #0a8f4b; background: #e8f7ee; border-color: #b7ebc6; }
 .mpi-log {
   border: 1px solid #e5e6eb; border-radius: 6px; background: #1f2329;
   color: #d9d9d9; font: 11px/1.6 Consolas, Monaco, monospace;
